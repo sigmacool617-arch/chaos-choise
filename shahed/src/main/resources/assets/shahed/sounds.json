@@ -1,0 +1,14 @@
+{
+  "drone": {
+    "category": "neutral",
+    "sounds": [
+      { "name": "shahed:drone", "stream": false }
+    ]
+  },
+  "explosion": {
+    "category": "block",
+    "sounds": [
+      { "name": "shahed:explosion", "stream": false }
+    ]
+  }
+}

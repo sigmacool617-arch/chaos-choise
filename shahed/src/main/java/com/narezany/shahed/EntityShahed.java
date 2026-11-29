@@ -22,7 +22,7 @@ public class EntityShahed extends Entity {
     private static final double SPEED = 0.55D;
 
     /** Сколько тиков показывать вспышку взрыва. */
-    private static final int FUSE = 4;
+    private static final int FUSE = 10;
 
     /** Страховка: если дрон почему-то не долетел. */
     private static final int MAX_AGE = 400;
@@ -43,6 +43,8 @@ public class EntityShahed extends Entity {
     private int age;
     private int fuse;
     private boolean exploded;
+    private boolean soundPlayed;
+    private boolean burstDone;
 
     /** Конструктор для клиента: сущность создаётся из NBT/пакета. */
     public EntityShahed(World world) {
@@ -70,8 +72,13 @@ public class EntityShahed extends Entity {
         getDataWatcher().addObject(20, (byte) STATE_FLYING);
     }
 
-    private int getState() {
+    public int getState() {
         return getDataWatcher().getWatchableObjectByte(20);
+    }
+
+    /** Клиенту: дрон уже взорвался (модель не рисуем). */
+    public boolean isExploding() {
+        return getState() == STATE_BOOM;
     }
 
     private void setState(int state) {
@@ -83,6 +90,11 @@ public class EntityShahed extends Entity {
         super.onUpdate();
 
         if (worldObj.isRemote) {
+            if (!soundPlayed) {
+                soundPlayed = true;
+                // звук двигателя привязан к сущности и летит вместе с дроном
+                playSound("shahed:drone", 1.0F, 1.0F);
+            }
             spawnParticles();
             return;
         }
@@ -134,20 +146,76 @@ public class EntityShahed extends Entity {
                 }
                 ((EntityLivingBase) entity).attackEntityFrom(source, damage);
             }
-            worldObj.playSoundEffect(targetX, targetY, targetZ, "random.explode", 1.0F, 1.0F);
+            worldObj.playSoundEffect(targetX, targetY, targetZ, "shahed:explosion", 4.0F, 1.0F);
         }
         setState(STATE_BOOM);
         fuse = 0;
     }
 
-    /** Дымный след и вспышка — только на клиенте. */
+    /** Дымный след и взрыв — только на клиенте. */
     private void spawnParticles() {
         if (getState() == STATE_BOOM) {
-            worldObj.spawnParticle("hugeexplosion", posX, posY, posZ, 0.0D, 0.0D, 0.0D);
-            worldObj.spawnParticle("flame", posX, posY, posZ, 0.0D, 0.0D, 0.0D);
+            if (!burstDone) {
+                burstDone = true;
+                spawnBurst();
+            }
+            // догорающий дым и пламя
+            for (int i = 0; i < 2; i++) {
+                worldObj.spawnParticle("largesmoke",
+                        posX + (rand.nextDouble() - 0.5D) * 1.4D,
+                        posY + rand.nextDouble() * 1.2D,
+                        posZ + (rand.nextDouble() - 0.5D) * 1.4D,
+                        0.0D, 0.06D, 0.0D);
+            }
+            worldObj.spawnParticle("flame",
+                    posX + (rand.nextDouble() - 0.5D) * 1.2D,
+                    posY + rand.nextDouble() * 0.8D,
+                    posZ + (rand.nextDouble() - 0.5D) * 1.2D,
+                    0.0D, 0.02D, 0.0D);
         } else {
             worldObj.spawnParticle("smoke", posX, posY, posZ, 0.0D, 0.0D, 0.0D);
             worldObj.spawnParticle("flame", posX, posY, posZ, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    /** Один объёмный взрыв: вспышка, огненный шар, дым и ударная волна. */
+    private void spawnBurst() {
+        for (int i = 0; i < 3; i++) {
+            worldObj.spawnParticle("hugeexplosion", posX, posY, posZ, 0.0D, 0.0D, 0.0D);
+        }
+        // огненный шар
+        for (int i = 0; i < 18; i++) {
+            double dx = (rand.nextDouble() - 0.5D) * 0.6D;
+            double dy = (rand.nextDouble() - 0.2D) * 0.6D;
+            double dz = (rand.nextDouble() - 0.5D) * 0.6D;
+            worldObj.spawnParticle("largeexplode",
+                    posX + dx, posY + dy, posZ + dz,
+                    dx * 4.0D, dy * 4.0D, dz * 4.0D);
+        }
+        // пламя
+        for (int i = 0; i < 14; i++) {
+            double dx = (rand.nextDouble() - 0.5D) * 2.4D;
+            double dy = rand.nextDouble() * 1.6D;
+            double dz = (rand.nextDouble() - 0.5D) * 2.4D;
+            worldObj.spawnParticle("flame",
+                    posX + dx * 0.35D, posY + dy * 0.35D, posZ + dz * 0.35D,
+                    dx, dy, dz);
+        }
+        // дым
+        for (int i = 0; i < 24; i++) {
+            double dx = (rand.nextDouble() - 0.5D) * 3.0D;
+            double dy = rand.nextDouble() * 2.0D;
+            double dz = (rand.nextDouble() - 0.5D) * 3.0D;
+            worldObj.spawnParticle("smoke",
+                    posX + dx * 0.4D, posY + dy * 0.4D, posZ + dz * 0.4D,
+                    dx * 0.35D, dy * 0.35D, dz * 0.35D);
+        }
+        // пыль по земле — ударная волна
+        for (int i = 0; i < 20; i++) {
+            double a = i * Math.PI / 10.0D;
+            worldObj.spawnParticle("cloud",
+                    posX + Math.cos(a) * 0.7D, posY - 0.6D, posZ + Math.sin(a) * 0.7D,
+                    Math.cos(a) * 0.5D, 0.02D, Math.sin(a) * 0.5D);
         }
     }
 

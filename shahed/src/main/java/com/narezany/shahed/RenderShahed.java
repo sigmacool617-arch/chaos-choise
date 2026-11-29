@@ -16,6 +16,9 @@ public class RenderShahed extends Render {
 
     @Override
     public void doRender(Entity entity, double x, double y, double z, float yaw, float partialTicks) {
+        if (entity instanceof EntityShahed && ((EntityShahed) entity).isExploding()) {
+            return;
+        }
         bindEntityTexture(entity);
 
         GL11.glPushMatrix();
