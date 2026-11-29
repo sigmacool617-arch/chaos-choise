@@ -12,7 +12,7 @@ import net.minecraft.item.ItemSword;
 public class EnchantmentShahed extends Enchantment {
 
     public EnchantmentShahed(int id) {
-        super(id, 5, EnumEnchantmentType.WEAPON);
+        super(id, 5, EnumEnchantmentType.weapon);
         setName("shahed");
     }
 
