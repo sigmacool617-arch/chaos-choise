@@ -60,6 +60,11 @@ jobs:
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2G"
 
+      - name: Build Shahed
+        run: gradle -p shahed build --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2G
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2G"
+
       - name: Upload Chaos Choice
         uses: actions/upload-artifact@v4
         with:
@@ -93,4 +98,11 @@ jobs:
         with:
           name: Titanium-1.7.10
           path: titanium/build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Upload Shahed
+        uses: actions/upload-artifact@v4
+        with:
+          name: Shahed-1.7.10
+          path: shahed/build/libs/*.jar
           if-no-files-found: error

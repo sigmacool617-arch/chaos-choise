@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "shahed",
+    "name": "Shahed",
+    "description": "Зачарование «Шахед» для мечей: при убийстве к телу моба летит дрон и взрывается на 3x3x3, нанося урон без разрушения блоков. 5 уровней.",
+    "version": "${version}",
+    "mcversion": "1.7.10",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["Narezany"],
+    "credits": "",
+    "logoFile": "",
+    "screenshots": [],
+    "parent": ""
+  }
+]
